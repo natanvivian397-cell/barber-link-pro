@@ -23,6 +23,7 @@ export type Database = {
           photo_path: string | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -47,6 +48,7 @@ export type Database = {
           created_at: string
           device_token: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           created_at?: string
@@ -74,6 +76,7 @@ export type Database = {
           window_count: number
           window_started_at: string
         }
+        ComputedFields: never
         Insert: {
           updated_at?: string
           user_id: string
@@ -105,6 +108,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           barber_id?: string | null
           booking_date: string
@@ -161,6 +165,7 @@ export type Database = {
           token: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -183,6 +188,7 @@ export type Database = {
           duration_min: number
           id: string
         }
+        ComputedFields: never
         Insert: {
           barber_id: string
           booking_date: string
@@ -220,6 +226,7 @@ export type Database = {
           updated_at: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           afternoon_end?: string
           afternoon_start?: string
@@ -266,6 +273,7 @@ export type Database = {
           price: number
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -372,7 +380,10 @@ export type Database = {
           duration_min: number
         }[]
       }
-      is_barber_link_admin: { Args: never; Returns: boolean }
+      is_barber_link_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       transfer_booking_admin: {
         Args: { _barber_id: string; _booking_id: string }
         Returns: boolean
