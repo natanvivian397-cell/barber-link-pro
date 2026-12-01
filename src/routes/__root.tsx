@@ -127,7 +127,11 @@ function RootComponent() {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
         .getRegistrations()
-        .then((regs) => regs.forEach((r) => { if (!r.active?.scriptURL.includes("firebase-messaging-sw")) void r.unregister(); }))
+        .then((regs) => regs.forEach((r) => {
+          const workers = [r.active, r.waiting, r.installing];
+          if (workers.some((w) => w && new URL(w.scriptURL).pathname === "/firebase-messaging-sw.js")) return;
+          if (workers.some((w) => w && ["/sw.js", "/service-worker.js"].includes(new URL(w.scriptURL).pathname))) void r.unregister();
+        }))
         .catch(() => {});
     }
     if ("caches" in window) {

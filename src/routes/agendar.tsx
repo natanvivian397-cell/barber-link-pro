@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { BrandHeader } from "@/components/BrandHeader";
 import { Button } from "@/components/ui/button";
 import { CatalogPhoto } from "@/components/CatalogPhoto";
+import { isBarberRecess } from "@/lib/recess";
 import logo from "@/assets/bom-jesus-logo.png.asset.json";
 import {
   addDaysISO,
@@ -171,6 +172,24 @@ function Agendar() {
     },
   });
 
+  const { data: recessDates, refetch: refetchRecess, isSuccess: recessReady } = useQuery({
+    queryKey: ["barber-recess", barberId],
+    enabled: !!barberId,
+    refetchInterval: 15000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("barber_recess_days").select("recess_date").eq("barber_id", barberId ?? "");
+      if (error) throw error;
+      return (data ?? []).map((r) => r.recess_date);
+    },
+  });
+
+  useEffect(() => {
+    const channel = supabase.channel(`recess-public-${barberId ?? "none"}-${Math.random()}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "barber_recess_days" }, () => void refetchRecess())
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [barberId, refetchRecess]);
+
   useEffect(() => {
     const channel = supabase.channel("blocks-live-agendar")
       .on("postgres_changes", { event: "*", schema: "public", table: "schedule_blocks" }, () => { void refetchBlocked(); })
@@ -209,19 +228,20 @@ function Agendar() {
 
   const day = schedule?.find((d) => d.weekday === weekdayOfISO(date));
   const selectedService = services?.find((s) => s.id === serviceId);
-  const isClosedDay = isHolidayBlockedDate(date) || day?.is_open === false;
+  const inRecess = isBarberRecess(date, recessDates ?? []);
+  const isClosedDay = inRecess || isHolidayBlockedDate(date) || day?.is_open === false;
   const slots = barberId
     ? isClosedDay
       ? []
-      : blocksReady ? availableSlots(day, selectedService?.duration_min ?? 30, [...(taken ?? []), ...(blocked ?? [])], date) : []
+      : blocksReady && recessReady ? availableSlots(day, selectedService?.duration_min ?? 30, [...(taken ?? []), ...(blocked ?? [])], date) : []
     : isClosedDay ? [] : buildSlots(day);
-  const candidateSlots = barberId && blocksReady && taken !== undefined
+  const candidateSlots = barberId && blocksReady && recessReady && !isClosedDay && taken !== undefined
     ? availableSlots(day, selectedService?.duration_min ?? 30, [], date)
     : [];
   const visibleSlots = candidateSlots.filter((slot) =>
     slots.includes(slot) || slotOverlapsBooking(slot, selectedService?.duration_min ?? 30, taken ?? []),
   );
-  const days = Array.from({ length: 30 }, (_, i) => addDaysISO(todayISO(), i));
+  const days = Array.from({ length: 31 }, (_, i) => addDaysISO(todayISO(), i));
 
   useEffect(() => {
     if (time && barberId && !slots.includes(time)) setTime(null);
@@ -245,7 +265,7 @@ function Agendar() {
       toast.error("Escolha um horário.");
       return;
     }
-    if (isHolidayBlockedDate(date) || !isBookableDate(date, schedule)) {
+    if (inRecess || !recessReady || isHolidayBlockedDate(date) || !isBookableDate(date, schedule)) {
       toast.error("Esta data não está disponível para agendamento.");
       return;
     }
@@ -440,8 +460,8 @@ function Agendar() {
 
         <section className="mt-12">
           <h2 className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">1. &nbsp; Selecione a data</h2>
-          {isHolidayBlockedDate(date) ? <p className="mt-3 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
-            Pausa de fim de ano: sem atendimento em 24, 25, 26 e 31 de dezembro e 1º e 2 de janeiro.
+          {inRecess || isHolidayBlockedDate(date) ? <p role="status" className="mt-3 border-l-2 border-gold py-3 pl-4 text-sm text-muted-foreground">
+            <strong className="text-foreground">Recesso de fim de ano</strong><br />{inRecess ? "O barbeiro selecionado estará de férias nesta data." : "Não haverá atendimento nesta data."} Retornamos em 3 de janeiro. Agradecemos a compreensão e desejamos boas festas!
           </p> : null}
           <label className="mt-4 flex items-center rounded-full border border-border bg-card px-5 py-3 text-foreground focus-within:border-gold">
             <Calendar className="mr-3 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
@@ -449,8 +469,8 @@ function Agendar() {
               {days.map((d) => {
                 const openDay = schedule?.find((s) => s.weekday === weekdayOfISO(d));
                 const isHoliday = isHolidayBlockedDate(d);
-                const disabled = isHoliday || openDay?.is_open === false;
-                return <option key={d} value={d} disabled={disabled} className="bg-card text-foreground">{new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short", year: "numeric" })}{isHoliday ? " — recesso" : ""}</option>;
+                const recess = isHoliday || isBarberRecess(d, recessDates ?? []);
+                return <option key={d} value={d} className="bg-card text-foreground">{new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short", year: "numeric" })}{recess ? " — recesso" : openDay?.is_open === false ? " — fechado" : ""}</option>;
               })}
             </select>
           </label>

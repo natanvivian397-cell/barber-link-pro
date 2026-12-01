@@ -64,6 +64,13 @@
       "when": 1794942877142,
       "tag": "0008_push_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796164096981,
+      "tag": "0009_barber_recess_and_push_registration",
+      "breakpoints": true
     }
   ]
 }

@@ -19,6 +19,10 @@ export const Route = createFileRoute("/meus-agendamentos")({
     meta: [
       { title: "Meus agendamentos — Barbearia Bom Jesus" },
       { name: "description", content: "Consulte os próximos agendamentos na Barbearia Bom Jesus." },
+      { property: "og:title", content: "Meus agendamentos — Barbearia Bom Jesus" },
+      { property: "og:description", content: "Consulte os próximos agendamentos na Barbearia Bom Jesus." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: MeusAgendamentos,

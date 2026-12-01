@@ -3,3 +3,6 @@
 - [x] Verify blocking and unblocking through the signed-in panel and public booking page.
 - [x] Add weekly fixed-client reservations for the selected barber over a chosen period.
 - [ ] Verify weekly creation, conflict rollback and public availability.
+- [ ] Correct notification registration and delivery diagnostics for barber devices.
+- [ ] Add per-barber December 20–31 recess toggles and customer notice, returning January 3.
+- [ ] Verify recess persistence, blocked bookings and notification registration.

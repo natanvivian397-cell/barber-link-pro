@@ -1,4 +1,5 @@
-import { enablePush } from "@/lib/push";
+import { PushNotifications } from "@/components/PushNotifications";
+import { RecessDays } from "@/components/RecessDays";
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import type { Session } from "@supabase/supabase-js";
@@ -283,6 +284,7 @@ function ScheduleEditor({ barberId }: { barberId: string }) {
 
   return (
     <div className="space-y-3 px-6 pt-6">
+      <RecessDays barberId={barberId} />
       <ScheduleBlocks barberId={barberId} days={days} />
       <p className="text-sm text-muted-foreground">
         Desligue os dias em que não trabalha e ajuste os horários. Vale na hora para quem agenda.
@@ -761,24 +763,6 @@ function Panel() {
         <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={async () => {
-            const st = await enablePush();
-            const msg: Record<string, string> = {
-              registered: "Avisos ativados neste celular.",
-              "open-in-new-tab": "Abra o painel direto no navegador (fora da pré-visualização) para ativar.",
-              denied: "Notificações bloqueadas. Libere nas configurações do navegador para este site.",
-              unsupported: "Este navegador não suporta avisos. No iPhone, adicione o site à tela inicial primeiro.",
-              "not-configured": "Avisos ainda não configurados.",
-              error: "Não foi possível ativar os avisos.",
-            };
-            (st === "registered" ? toast.success : toast.error)(msg[st]);
-          }}
-          className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-medium text-muted-foreground"
-        >
-          <Bell className="h-3.5 w-3.5" /> Avisos
-        </button>
-        <button
-          type="button"
           onClick={() => supabase.auth.signOut()}
           className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-medium text-muted-foreground"
         >
@@ -786,6 +770,8 @@ function Panel() {
         </button>
         </div>
       </header>
+
+      <PushNotifications />
 
       <div className="flex gap-2 overflow-x-auto px-6 pt-6">
         {(["agenda", "fixos", "financeiro", "servicos", "horarios", "barbeiros"] as const).map((t) => (

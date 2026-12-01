@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      barber_recess_days: {
+        Row: {
+          barber_id: string
+          recess_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          barber_id: string
+          recess_date: string
+        }
+        Update: {
+          barber_id?: string
+          recess_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barber_recess_days_barber_id_fkey"
+            columns: ["barber_id"]
+            isOneToOne: false
+            referencedRelation: "barbers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       barbers: {
         Row: {
           active: boolean
@@ -316,6 +340,10 @@ export type Database = {
         }
         Returns: number
       }
+      can_manage_barber_recess: {
+        Args: { _barber_id: string }
+        Returns: boolean
+      }
       cancel_my_booking: {
         Args: { _id: string; _name: string; _phone: string }
         Returns: boolean
@@ -384,6 +412,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      register_push_device: { Args: { _token: string }; Returns: boolean }
       transfer_booking_admin: {
         Args: { _barber_id: string; _booking_id: string }
         Returns: boolean
