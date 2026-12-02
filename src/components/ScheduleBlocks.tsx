@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { addDaysISO, buildSlots, isHolidayBlockedDate, todayISO, weekdayOfISO, type ScheduleDay, type Taken } from "@/lib/booking";
+import { scheduleForDate } from "@/lib/recess";
 
 type Block = Taken & { id: string };
 
@@ -11,10 +12,11 @@ export function ScheduleBlocks({ barberId, days }: { barberId: string; days: Sch
   const [date, setDate] = useState(todayISO());
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [taken, setTaken] = useState<Taken[]>([]);
+  const [recessDates, setRecessDates] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
-  const day = days.find((d) => d.weekday === weekdayOfISO(date));
+  const day = scheduleForDate(days.find((d) => d.weekday === weekdayOfISO(date)), date, recessDates);
 
   const allTimes = useMemo(() => {
     if (!day) return [] as string[];
@@ -31,12 +33,14 @@ export function ScheduleBlocks({ barberId, days }: { barberId: string; days: Sch
     setLoading(true);
     async function load() {
       if (!barberId) { if (active) setLoading(false); return; }
-      const [blocked, booked] = await Promise.all([
+      const [blocked, booked, recess] = await Promise.all([
         supabase.from("schedule_blocks").select("id, booking_time, duration_min").eq("barber_id", barberId).eq("booking_date", date),
         supabase.from("bookings").select("booking_time, duration_min").eq("barber_id", barberId).eq("booking_date", date).neq("status", "cancelado"),
+        supabase.from("barber_recess_days").select("recess_date").eq("barber_id", barberId),
       ]);
       if (!active) return;
-      setFailed(!!blocked.error || !!booked.error);
+      setFailed(!!blocked.error || !!booked.error || !!recess.error);
+      setRecessDates((recess.data ?? []).map((r) => r.recess_date));
       setBlocks(blocked.data ?? []);
       setTaken(booked.data ?? []);
       setLoading(false);
