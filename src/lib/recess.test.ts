@@ -14,9 +14,9 @@ test("only the selected barber's selected dates are recess", () => {
 });
 test("an unmarked recess-period date overrides a weekly closed day", () => {
   const closedMonday = { weekday: 1, is_open: false, morning_start: "09:00", morning_end: "12:00", afternoon_start: "13:00", afternoon_end: "18:00", slot_min: 30 };
-  assert.equal(scheduleForDate(closedMonday, "2026-12-21", []).is_open, true);
-  assert.equal(scheduleForDate(closedMonday, "2026-12-21", ["2026-12-21"]).is_open, false);
-  assert.equal(scheduleForDate(closedMonday, "2027-01-04", []).is_open, false);
+  assert.equal(scheduleForDate(closedMonday, "2026-12-21", [])?.is_open, true);
+  assert.equal(scheduleForDate(closedMonday, "2026-12-21", ["2026-12-21"])?.is_open, false);
+  assert.equal(scheduleForDate(closedMonday, "2027-01-04", [])?.is_open, false);
 });
 test("return date is January 3 and is not a selectable recess date", () => {
   assert.equal(RECESS_RETURN, "2027-01-03");
