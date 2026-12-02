@@ -2,7 +2,8 @@
 - [x] Enforce blocks in booking availability and database overlap validation.
 - [x] Verify blocking and unblocking through the signed-in panel and public booking page.
 - [x] Add weekly fixed-client reservations for the selected barber over a chosen period.
-- [ ] Verify weekly creation, conflict rollback and public availability.
-- [ ] Correct notification registration and delivery diagnostics for barber devices.
-- [ ] Add per-barber December 20–31 recess toggles and customer notice, returning January 3.
-- [ ] Verify recess persistence, blocked bookings and notification registration.
+- [ ] Verify weekly creation, conflict rollback and public availability (pre-existing task; blocked on authorized signed-in testing).
+- [x] Correct notification registration and delivery diagnostics for barber devices.
+- [x] Add per-barber December 20–31 recess toggles and customer notice, returning January 3.
+- [x] Verify persisted recess reads, blocked booking inserts, existing-booking conflicts and customer notice on mobile/desktop; remove temporary test data.
+- [ ] Verify signed-in recess toggles and push activation/delivery on barber phones (blocked: access to named accounts was unavailable; test-account access was declined).

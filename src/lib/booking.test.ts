@@ -50,8 +50,8 @@ test("bookable horizon is 30 days and excludes holidays", () => {
   const todayISO = toISO(today);
   const in30 = new Date(today);
   in30.setDate(in30.getDate() + 30);
-  assert.equal(isBookableDate(todayISO, days), true);
-  assert.equal(isBookableDate(toISO(in30), days), true);
+  assert.equal(isBookableDate(todayISO, days), !isHolidayBlockedDate(todayISO));
+  assert.equal(isBookableDate(toISO(in30), days), !isHolidayBlockedDate(toISO(in30)));
   const future = new Date(today);
   future.setDate(future.getDate() + 60);
   assert.equal(isBookableDate(toISO(future), days), false);
