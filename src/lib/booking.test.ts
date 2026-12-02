@@ -21,11 +21,11 @@ test("unblocking restores the slot", () => {
   assert.equal(availableSlots(monday, 40, [], "2099-10-19").includes("14:00"), true);
 });
 
-test("year-end and new-year dates are blocked", () => {
-  assert.equal(isHolidayBlockedDate("2026-12-24"), true);
-  assert.equal(isHolidayBlockedDate("2026-12-25"), true);
-  assert.equal(isHolidayBlockedDate("2026-12-26"), true);
-  assert.equal(isHolidayBlockedDate("2026-12-31"), true);
+test("December 20 through 31, 2026 is controlled by each barber recess selection", () => {
+  assert.equal(isHolidayBlockedDate("2026-12-24"), false);
+  assert.equal(isHolidayBlockedDate("2026-12-25"), false);
+  assert.equal(isHolidayBlockedDate("2026-12-26"), false);
+  assert.equal(isHolidayBlockedDate("2026-12-31"), false);
   assert.equal(isHolidayBlockedDate("2027-01-01"), true);
   assert.equal(isHolidayBlockedDate("2027-01-02"), true);
   assert.equal(isHolidayBlockedDate("2026-12-23"), false);
