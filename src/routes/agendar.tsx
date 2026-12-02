@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { BrandHeader } from "@/components/BrandHeader";
 import { Button } from "@/components/ui/button";
 import { CatalogPhoto } from "@/components/CatalogPhoto";
-import { isBarberRecess } from "@/lib/recess";
+import { isBarberRecess, scheduleForDate } from "@/lib/recess";
 import logo from "@/assets/bom-jesus-logo.png.asset.json";
 import {
   addDaysISO,
@@ -226,9 +226,11 @@ function Agendar() {
     };
   }, [refetchSchedule]);
 
-  const day = schedule?.find((d) => d.weekday === weekdayOfISO(date));
-  const selectedService = services?.find((s) => s.id === serviceId);
   const inRecess = isBarberRecess(date, recessDates ?? []);
+  const weeklyDay = schedule?.find((d) => d.weekday === weekdayOfISO(date));
+  const day = scheduleForDate(weeklyDay, date, recessDates ?? []);
+  const effectiveSchedule = schedule?.map((d) => d.weekday === weekdayOfISO(date) && day ? day : d);
+  const selectedService = services?.find((s) => s.id === serviceId);
   const isClosedDay = inRecess || isHolidayBlockedDate(date) || day?.is_open === false;
   const slots = barberId
     ? isClosedDay
@@ -265,7 +267,7 @@ function Agendar() {
       toast.error("Escolha um horário.");
       return;
     }
-    if (inRecess || !recessReady || isHolidayBlockedDate(date) || !isBookableDate(date, schedule)) {
+    if (inRecess || !recessReady || isHolidayBlockedDate(date) || !isBookableDate(date, effectiveSchedule)) {
       toast.error("Esta data não está disponível para agendamento.");
       return;
     }
@@ -467,7 +469,7 @@ function Agendar() {
             <Calendar className="mr-3 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
             <select aria-label="Selecionar data" value={date} onChange={(e) => { setDate(e.target.value); setTime(null); }} className="min-w-0 flex-1 cursor-pointer bg-transparent text-sm outline-none">
               {days.map((d) => {
-                const openDay = schedule?.find((s) => s.weekday === weekdayOfISO(d));
+                const openDay = scheduleForDate(schedule?.find((s) => s.weekday === weekdayOfISO(d)), d, recessDates ?? []);
                 const isHoliday = isHolidayBlockedDate(d);
                 const recess = isHoliday || isBarberRecess(d, recessDates ?? []);
                 return <option key={d} value={d} className="bg-card text-foreground">{new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short", year: "numeric" })}{recess ? " — recesso" : openDay?.is_open === false ? " — fechado" : ""}</option>;
