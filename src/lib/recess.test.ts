@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RECESS_DATES, RECESS_RETURN, isBarberRecess } from "./recess";
+import { RECESS_DATES, RECESS_RETURN, isBarberRecess, scheduleForDate } from "./recess";
 
 test("December 20 through 31 includes all 12 selectable dates", () => {
   assert.equal(RECESS_DATES.length, 12);
@@ -11,6 +11,12 @@ test("only the selected barber's selected dates are recess", () => {
   assert.equal(isBarberRecess("2026-12-20", ["2026-12-20"]), true);
   assert.equal(isBarberRecess("2026-12-21", ["2026-12-20"]), false);
   assert.equal(isBarberRecess("2026-12-20", []), false);
+});
+test("an unmarked recess-period date overrides a weekly closed day", () => {
+  const closedMonday = { weekday: 1, is_open: false, morning_start: "09:00", morning_end: "12:00", afternoon_start: "13:00", afternoon_end: "18:00", slot_min: 30 };
+  assert.equal(scheduleForDate(closedMonday, "2026-12-21", []).is_open, true);
+  assert.equal(scheduleForDate(closedMonday, "2026-12-21", ["2026-12-21"]).is_open, false);
+  assert.equal(scheduleForDate(closedMonday, "2027-01-04", []).is_open, false);
 });
 test("return date is January 3 and is not a selectable recess date", () => {
   assert.equal(RECESS_RETURN, "2027-01-03");
