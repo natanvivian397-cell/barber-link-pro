@@ -134,6 +134,9 @@ export const HOLIDAY_BLOCKED_DATES = new Set<string>([
 ]);
 
 export function isHolidayBlockedDate(iso: string) {
+  // De 20 a 31/12/2026, o recesso é controlado individualmente por barbeiro.
+  // Datas não marcadas no painel não devem ser bloqueadas por feriados fixos.
+  if (iso >= "2026-12-20" && iso <= "2026-12-31") return false;
   if (HOLIDAY_BLOCKED_DATES.has(iso)) return true;
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return false;
