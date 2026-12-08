@@ -18,7 +18,10 @@ export function scheduleForDate(
   // Durante o período de recesso, a seleção por data substitui o fechamento semanal:
   // marcado = fechado; desmarcado = usa os horários cadastrados para aquele dia da semana.
   if (date >= RECESS_START && date <= RECESS_END) {
-    return { ...day, is_open: !isBarberRecess(date, recessDates) };
+    const open = !isBarberRecess(date, recessDates);
+    // Segunda 21/12/2026: horário especial.
+    if (date === "2026-12-21") return { ...day, is_open: open, morning_start: "08:00", morning_end: "11:30", afternoon_start: "14:00", afternoon_end: "19:00" };
+    return { ...day, is_open: open };
   }
   return day;
 }

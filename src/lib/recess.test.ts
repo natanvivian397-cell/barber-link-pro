@@ -21,4 +21,7 @@ test("an unmarked recess-period date overrides a weekly closed day", () => {
 test("return date is January 3 and is not a selectable recess date", () => {
   assert.equal(RECESS_RETURN, "2027-01-03");
   assert.equal(isBarberRecess(RECESS_RETURN, RECESS_DATES), false);
+});test("Monday December 21 uses 08:00-11:30 and 14:00-19:00", () => {
+  const d = scheduleForDate({ weekday: 1, is_open: false, morning_start: "09:00", morning_end: "12:00", afternoon_start: "13:00", afternoon_end: "18:00", slot_min: 30 }, "2026-12-21", []);
+  assert.deepEqual([d?.morning_start, d?.morning_end, d?.afternoon_start, d?.afternoon_end], ["08:00", "11:30", "14:00", "19:00"]);
 });

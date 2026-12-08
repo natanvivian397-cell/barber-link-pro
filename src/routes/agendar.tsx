@@ -432,6 +432,10 @@ function Agendar() {
           <p className="mt-2 text-sm text-muted-foreground">
             Já avisamos a barbearia. Te esperamos!
           </p>
+          <div role="status" className="mt-6 w-full max-w-sm rounded-2xl border border-gold/40 bg-gold/10 p-4 text-sm">
+            <p className="font-semibold text-gold">⏰ Lembrete</p>
+            <p className="mt-1">Não esqueça: seu horário é dia {formatDateBR(done.date)} às {done.time}. Chegue com alguns minutos de antecedência.</p>
+          </div>
           <Link
             to="/meus-agendamentos"
             className="mt-8 rounded-full bg-gold px-7 py-3.5 text-sm font-semibold text-gold-foreground"

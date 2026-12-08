@@ -71,6 +71,13 @@
       "when": 1796164096981,
       "tag": "0009_barber_recess_and_push_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796771302491,
+      "tag": "0010_monday_dec21_custom_hours",
+      "breakpoints": true
     }
   ]
 }
