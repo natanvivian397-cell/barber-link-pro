@@ -9,7 +9,7 @@ import { BrandHeader } from "@/components/BrandHeader";
 import { Button } from "@/components/ui/button";
 import { CatalogPhoto } from "@/components/CatalogPhoto";
 import { isBarberRecess, scheduleForDate } from "@/lib/recess";
-import logo from "@/assets/bom-jesus-logo.png.asset.json";
+import logo from "@/assets/bom-jesus-logo.webp.asset.json";
 import {
   addDaysISO,
   availableSlots,

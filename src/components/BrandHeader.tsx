@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import logo from "@/assets/bom-jesus-logo.png.asset.json";
+import logo from "@/assets/bom-jesus-logo.webp.asset.json";
 
 export function BrandHeader({ back }: { back?: boolean }) {
   return (
