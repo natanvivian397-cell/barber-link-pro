@@ -655,6 +655,7 @@ function Panel() {
   }
 
   useEffect(() => {
+    let reloadTimer: ReturnType<typeof setTimeout> | undefined;
     load();
     loadBarbers();
     const channel = supabase
@@ -666,11 +667,13 @@ function Panel() {
           if (!mine || b.barber_id === mine)
             toast.success(`Novo agendamento: ${b.customer_name} · ${b.booking_time}`);
         }
-        load();
+        if (reloadTimer) clearTimeout(reloadTimer);
+        reloadTimer = setTimeout(() => void load(), 400);
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "barbers" }, () => loadBarbers())
       .subscribe();
     return () => {
+      if (reloadTimer) clearTimeout(reloadTimer);
       supabase.removeChannel(channel);
     };
   }, []);

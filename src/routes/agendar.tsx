@@ -151,7 +151,7 @@ function Agendar() {
   const { data: taken, refetch: refetchTaken } = useQuery({
     queryKey: ["taken", date, barberId],
     enabled: !!barberId,
-    refetchInterval: 15000,
+    refetchInterval: 30000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_public_booking_slots", {
         _barber_id: barberId!,
@@ -175,7 +175,6 @@ function Agendar() {
   const { data: recessDates, refetch: refetchRecess, isSuccess: recessReady } = useQuery({
     queryKey: ["barber-recess", barberId],
     enabled: !!barberId,
-    refetchInterval: 15000,
     queryFn: async () => {
       const { data, error } = await supabase.from("barber_recess_days").select("recess_date").eq("barber_id", barberId ?? "");
       if (error) throw error;
