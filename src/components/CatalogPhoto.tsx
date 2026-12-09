@@ -14,6 +14,25 @@ const ALLOWED_PHOTO_TYPES: Record<string, string> = {
   "image/avif": "avif",
 };
 
+// Photos show at ~48px, so store a small copy instead of multi-MB originals.
+async function shrinkPhoto(file: File): Promise<Blob | null> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 320 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/jpeg", 0.85));
+  } catch {
+    return null;
+  }
+}
+
 const urlCache = new Map<string, Promise<string | undefined>>();
 
 function loadPhotoUrl(path: string) {
@@ -70,9 +89,10 @@ export function CatalogPhotoUpload({ table, id, path, onSaved }: {
       return;
     }
     setBusy(true);
-    const next = `${table}/${id}/${crypto.randomUUID()}.${extension}`;
-    const { error: uploadError } = await supabase.storage.from(BUCKET).upload(next, file, {
-      contentType: file.type,
+    const small = await shrinkPhoto(file);
+    const next = `${table}/${id}/${crypto.randomUUID()}.${small ? "jpg" : extension}`;
+    const { error: uploadError } = await supabase.storage.from(BUCKET).upload(next, small ?? file, {
+      contentType: small ? "image/jpeg" : file.type,
       upsert: false,
     });
     if (uploadError) {
