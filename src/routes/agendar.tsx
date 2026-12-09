@@ -434,7 +434,7 @@ function Agendar() {
           </p>
           <div role="status" className="mt-6 w-full max-w-sm rounded-2xl border border-gold/40 bg-gold/10 p-4 text-sm">
             <p className="font-semibold text-gold">⏰ Lembrete</p>
-            <p className="mt-1">Não esqueça: seu horário é dia {formatDateBR(done.date)} às {done.time}. Chegue com alguns minutos de antecedência.</p>
+            <p className="mt-1">Não esqueça: seu horário é dia {formatDateBR(done.date)} às {done.time}.</p>
           </div>
           <Link
             to="/meus-agendamentos"
