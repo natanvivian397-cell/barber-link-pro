@@ -1,6 +1,9 @@
 -- Allow individually reopened dates during the selectable December 2026 recess.
 -- The admin calendar (barber_recess_days) is authoritative for 20–31 Dec 2026.
 -- Outside this window, the recurring holiday protection remains unchanged.
+--
+-- The trigger name and function below match the definitions in
+-- 20261031120000_production_security_hardening.sql.
 
 CREATE OR REPLACE FUNCTION public.prevent_recurring_holiday_booking()
 RETURNS trigger
@@ -8,7 +11,7 @@ LANGUAGE plpgsql
 SET search_path = ''
 AS $$
 BEGIN
-  IF NEW.status <> 'cancelado'
+  IF NEW.status IS DISTINCT FROM 'cancelado'
      AND NOT (
        NEW.booking_date BETWEEN DATE '2026-12-20' AND DATE '2026-12-31'
      )
