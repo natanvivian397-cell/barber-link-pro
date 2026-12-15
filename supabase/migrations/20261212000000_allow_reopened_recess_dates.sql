@@ -43,3 +43,47 @@ DROP TRIGGER IF EXISTS bookings_prevent_recurring_holiday ON public.bookings;
 CREATE TRIGGER bookings_prevent_recurring_holiday
 BEFORE INSERT OR UPDATE OF booking_date ON public.bookings
 FOR EACH ROW EXECUTE FUNCTION public.prevent_recurring_holiday_booking();
+
+
+-- The optional global blocked-date trigger is independent from the recurring
+-- holiday trigger above. It must also honor the per-barber reopening for Junior.
+DO $$
+BEGIN
+  IF to_regclass('public.booking_blocked_dates') IS NOT NULL THEN
+    CREATE OR REPLACE FUNCTION public.prevent_booking_on_blocked_date()
+    RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path = ''
+    AS $fn$
+    BEGIN
+      IF NEW.booking_date IN (DATE '2026-12-24', DATE '2026-12-26')
+         AND EXISTS (
+           SELECT 1 FROM public.barbers b
+           WHERE b.id = NEW.barber_id
+             AND lower(b.name) IN ('junior', 'júnior')
+         )
+         AND NOT EXISTS (
+           SELECT 1 FROM public.barber_recess_days r
+           WHERE r.barber_id = NEW.barber_id
+             AND r.recess_date = NEW.booking_date
+         ) THEN
+        RETURN NEW;
+      END IF;
+
+      IF EXISTS (
+        SELECT 1 FROM public.booking_blocked_dates d
+        WHERE d.blocked_date = NEW.booking_date
+      ) THEN
+        RAISE EXCEPTION 'Barbearia fechada nesta data' USING ERRCODE = '23505';
+      END IF;
+      RETURN NEW;
+    END;
+    $fn$;
+
+    DROP TRIGGER IF EXISTS bookings_reject_blocked_dates ON public.bookings;
+    CREATE TRIGGER bookings_reject_blocked_dates
+      BEFORE INSERT OR UPDATE OF booking_date ON public.bookings
+      FOR EACH ROW EXECUTE FUNCTION public.prevent_booking_on_blocked_date();
+  END IF;
+END;
+$$;
