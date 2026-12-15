@@ -13,6 +13,21 @@ AS $$
 BEGIN
   IF NEW.status IS DISTINCT FROM 'cancelado'
      AND NOT (
+       NEW.booking_date IN (DATE '2026-12-24', DATE '2026-12-26')
+       AND EXISTS (
+         SELECT 1
+         FROM public.barbers b
+         WHERE b.id = NEW.barber_id
+           AND lower(b.name) IN ('junior', 'júnior')
+       )
+       AND NOT EXISTS (
+         SELECT 1
+         FROM public.barber_recess_days r
+         WHERE r.barber_id = NEW.barber_id
+           AND r.recess_date = NEW.booking_date
+       )
+     )
+     AND NOT (
        NEW.booking_date BETWEEN DATE '2026-12-20' AND DATE '2026-12-31'
      )
      AND to_char(NEW.booking_date, 'MM-DD') IN (
