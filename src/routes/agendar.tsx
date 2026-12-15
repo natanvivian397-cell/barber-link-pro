@@ -225,12 +225,15 @@ function Agendar() {
     };
   }, [refetchSchedule]);
 
+  const selectedBarber = barbers?.find((b) => b.id === barberId);
+  const isJunior = selectedBarber?.name?.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase() === "junior";
+  const juniorHolidayOverride = isJunior && (date === "2026-12-24" || date === "2026-12-26");
   const inRecess = isBarberRecess(date, recessDates ?? []);
   const weeklyDay = schedule?.find((d) => d.weekday === weekdayOfISO(date));
-  const day = scheduleForDate(weeklyDay, date, recessDates ?? []);
+  const day = scheduleForDate(weeklyDay, date, recessDates ?? [], juniorHolidayOverride);
   const effectiveSchedule = schedule?.map((d) => d.weekday === weekdayOfISO(date) && day ? day : d);
   const selectedService = services?.find((s) => s.id === serviceId);
-  const isClosedDay = inRecess || isHolidayBlockedDate(date) || day?.is_open === false;
+  const isClosedDay = inRecess || isHolidayBlockedDate(date, juniorHolidayOverride) || day?.is_open === false;
   const slots = barberId
     ? isClosedDay
       ? []
@@ -266,7 +269,7 @@ function Agendar() {
       toast.error("Escolha um horário.");
       return;
     }
-    if (inRecess || !recessReady || isHolidayBlockedDate(date) || !isBookableDate(date, effectiveSchedule)) {
+    if (inRecess || !recessReady || isHolidayBlockedDate(date, juniorHolidayOverride) || !isBookableDate(date, effectiveSchedule, juniorHolidayOverride)) {
       toast.error("Esta data não está disponível para agendamento.");
       return;
     }
