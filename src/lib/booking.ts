@@ -133,10 +133,9 @@ export const HOLIDAY_BLOCKED_DATES = new Set<string>([
   "2029-01-02",
 ]);
 
-export function isHolidayBlockedDate(iso: string) {
-  // De 20 a 31/12/2026, o recesso é controlado individualmente por barbeiro.
-  // Datas não marcadas no painel não devem ser bloqueadas por feriados fixos.
-  if (iso >= "2026-12-20" && iso <= "2026-12-31") return false;
+export function isHolidayBlockedDate(iso: string, allowJuniorHolidayOverride = false) {
+  // Somente o Júnior pode atender excepcionalmente em 24 e 26/12/2026.
+  if (allowJuniorHolidayOverride && (iso === "2026-12-24" || iso === "2026-12-26")) return false;
   if (HOLIDAY_BLOCKED_DATES.has(iso)) return true;
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return false;
@@ -151,8 +150,8 @@ export function isHolidayBlockedDate(iso: string) {
   );
 }
 
-export function isBookableDate(dateISO: string, openDays: ScheduleDay[] | undefined) {
-  if (isHolidayBlockedDate(dateISO)) return false;
+export function isBookableDate(dateISO: string, openDays: ScheduleDay[] | undefined, allowJuniorHolidayOverride = false) {
+  if (isHolidayBlockedDate(dateISO, allowJuniorHolidayOverride)) return false;
   const day = openDays?.find((d) => d.weekday === weekdayOfISO(dateISO));
   if (!day || !day.is_open) return false;
   const start = todayISO();
