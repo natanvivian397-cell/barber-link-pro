@@ -1,7 +1,25 @@
 -- The selectable 20–31 December 2026 recess is per barber.
--- Remove the old global holiday rows for this window so an unmarked date can be booked.
-DELETE FROM public.booking_blocked_dates
-WHERE blocked_date BETWEEN DATE '2026-12-20' AND DATE '2026-12-31';
+-- Keep the global holiday table intact; during this window the per-barber
+-- recess selection takes precedence over the generic holiday list.
+CREATE OR REPLACE FUNCTION public.prevent_booking_on_blocked_date()
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $
+BEGIN
+  IF NEW.booking_date BETWEEN DATE '2026-12-20' AND DATE '2026-12-31' THEN
+    IF EXISTS (
+      SELECT 1 FROM public.barber_recess_days r
+      WHERE r.barber_id = NEW.barber_id AND r.recess_date = NEW.booking_date
+    ) THEN
+      RAISE EXCEPTION 'Barbeiro em recesso nesta data' USING ERRCODE = '23505';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.booking_date IN (SELECT blocked_date FROM public.booking_blocked_dates) THEN
+    RAISE EXCEPTION 'Barbearia fechada nesta data' USING ERRCODE = '23505';
+  END IF;
+  RETURN NEW;
+END;
+$;
 
 -- During the selectable recess window, the date selection in barber_recess_days
 -- takes precedence over the weekly is_open flag. Outside this window the weekly
