@@ -468,7 +468,7 @@ function Agendar() {
 
         <section className="mt-12">
           <h2 className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">1. &nbsp; Selecione a data</h2>
-          {inRecess || isHolidayBlockedDate(date) ? <p role="status" className="mt-3 border-l-2 border-gold py-3 pl-4 text-sm text-muted-foreground">
+          {inRecess || isHolidayBlockedDate(date, juniorHolidayOverride) ? <p role="status" className="mt-3 border-l-2 border-gold py-3 pl-4 text-sm text-muted-foreground">
             <strong className="text-foreground">Recesso de fim de ano</strong><br />{inRecess ? "O barbeiro selecionado estará de férias nesta data." : "Não haverá atendimento nesta data."} Retornamos em 3 de janeiro. Agradecemos a compreensão e desejamos boas festas!
           </p> : null}
           <label className="mt-4 flex items-center rounded-full border border-border bg-card px-5 py-3 text-foreground focus-within:border-gold">
