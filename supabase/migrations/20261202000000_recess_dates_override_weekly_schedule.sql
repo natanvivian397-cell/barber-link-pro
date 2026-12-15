@@ -4,14 +4,15 @@
 CREATE OR REPLACE FUNCTION public.prevent_booking_on_blocked_date()
 RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
-  IF NEW.booking_date BETWEEN DATE '2026-12-20' AND DATE '2026-12-31' THEN
-    IF EXISTS (
-      SELECT 1 FROM public.barber_recess_days r
-      WHERE r.barber_id = NEW.barber_id AND r.recess_date = NEW.booking_date
-    ) THEN
-      RAISE EXCEPTION 'Barbeiro em recesso nesta data' USING ERRCODE = '23505';
-    END IF;
+  IF NEW.booking_date IN (DATE '2026-12-24', DATE '2026-12-26')
+     AND EXISTS (SELECT 1 FROM public.barbers b WHERE b.id = NEW.barber_id AND lower(unaccent(b.name)) = 'junior')
+     AND NOT EXISTS (SELECT 1 FROM public.barber_recess_days r WHERE r.barber_id = NEW.barber_id AND r.recess_date = NEW.booking_date) THEN
     RETURN NEW;
+  END IF;
+
+  IF NEW.booking_date BETWEEN DATE '2026-12-20' AND DATE '2026-12-31'
+     AND EXISTS (SELECT 1 FROM public.barber_recess_days r WHERE r.barber_id = NEW.barber_id AND r.recess_date = NEW.booking_date) THEN
+    RAISE EXCEPTION 'Barbeiro em recesso nesta data' USING ERRCODE = '23505';
   END IF;
 
   IF NEW.booking_date IN (SELECT blocked_date FROM public.booking_blocked_dates) THEN
@@ -46,6 +47,7 @@ DECLARE
   v_day public.schedule_settings%ROWTYPE;
   v_requested_minutes integer;
   v_service_minutes integer;
+  v_is_junior boolean := false;
 BEGIN
   IF v_user_id IS NULL THEN
     RAISE EXCEPTION 'Faça login para confirmar o agendamento';
@@ -77,7 +79,12 @@ BEGIN
     RAISE EXCEPTION 'Escolha um serviço ativo';
   END IF;
 
-  IF NOT EXISTS (
+  SELECT EXISTS (
+    SELECT 1 FROM public.barbers
+    WHERE id = _barber_id AND active
+      AND lower(unaccent(name)) = 'junior'
+  ) INTO v_is_junior;
+  IF NOT v_is_junior AND NOT EXISTS (
     SELECT 1 FROM public.barbers WHERE id = _barber_id AND active
   ) THEN
     RAISE EXCEPTION 'Escolha um barbeiro ativo';
@@ -90,7 +97,8 @@ BEGIN
     AND (
       is_open
       OR (
-        _booking_date BETWEEN DATE '2026-12-20' AND DATE '2026-12-31'
+        v_is_junior
+        AND _booking_date IN (DATE '2026-12-24', DATE '2026-12-26')
         AND NOT EXISTS (
           SELECT 1 FROM public.barber_recess_days r
           WHERE r.barber_id = _barber_id AND r.recess_date = _booking_date
