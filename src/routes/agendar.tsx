@@ -226,7 +226,7 @@ function Agendar() {
   }, [refetchSchedule]);
 
   const selectedBarber = barbers?.find((b) => b.id === barberId);
-  const isJunior = selectedBarber?.name?.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase() === "junior";
+  const isJunior = selectedBarber?.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === "junior";
   const juniorHolidayOverride = isJunior && (date === "2026-12-24" || date === "2026-12-26");
   const inRecess = isBarberRecess(date, recessDates ?? []);
   const weeklyDay = schedule?.find((d) => d.weekday === weekdayOfISO(date));
