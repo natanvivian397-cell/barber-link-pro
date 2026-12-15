@@ -2,7 +2,7 @@
 -- Keep the global holiday table intact; during this window the per-barber
 -- recess selection takes precedence over the generic holiday list.
 CREATE OR REPLACE FUNCTION public.prevent_booking_on_blocked_date()
-RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
   IF NEW.booking_date BETWEEN DATE '2026-12-20' AND DATE '2026-12-31' THEN
     IF EXISTS (
@@ -19,7 +19,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 
 -- During the selectable recess window, the date selection in barber_recess_days
 -- takes precedence over the weekly is_open flag. Outside this window the weekly
