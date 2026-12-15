@@ -5,7 +5,7 @@ CREATE OR REPLACE FUNCTION public.prevent_booking_on_blocked_date()
 RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
   IF NEW.booking_date IN (DATE '2026-12-24', DATE '2026-12-26')
-     AND EXISTS (SELECT 1 FROM public.barbers b WHERE b.id = NEW.barber_id AND lower(unaccent(b.name)) = 'junior')
+     AND EXISTS (SELECT 1 FROM public.barbers b WHERE b.id = NEW.barber_id AND lower(b.name) IN ('junior', 'júnior'))
      AND NOT EXISTS (SELECT 1 FROM public.barber_recess_days r WHERE r.barber_id = NEW.barber_id AND r.recess_date = NEW.booking_date) THEN
     RETURN NEW;
   END IF;
@@ -82,7 +82,7 @@ BEGIN
   SELECT EXISTS (
     SELECT 1 FROM public.barbers
     WHERE id = _barber_id AND active
-      AND lower(unaccent(name)) = 'junior'
+      AND lower(name) IN ('junior', 'júnior')
   ) INTO v_is_junior;
   IF NOT v_is_junior AND NOT EXISTS (
     SELECT 1 FROM public.barbers WHERE id = _barber_id AND active
