@@ -18,7 +18,7 @@ BEGIN
          SELECT 1
          FROM public.barbers b
          WHERE b.id = NEW.barber_id
-           AND lower(b.name) IN ('junior', 'júnior')
+           
        )
        AND NOT EXISTS (
          SELECT 1
@@ -61,7 +61,7 @@ BEGIN
            AND EXISTS (
              SELECT 1 FROM public.barbers b
              WHERE b.id = NEW.barber_id
-               AND lower(b.name) IN ('junior', 'júnior')
+               
            )
            AND NOT EXISTS (
              SELECT 1 FROM public.barber_recess_days r
