@@ -225,15 +225,13 @@ function Agendar() {
     };
   }, [refetchSchedule]);
 
-  const selectedBarber = barbers?.find((b) => b.id === barberId);
-  const isJunior = selectedBarber?.name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === "junior";
-  const juniorHolidayOverride = isJunior && (date === "2026-12-24" || date === "2026-12-26");
+  const holidayDateOverride = date === "2026-12-24" || date === "2026-12-26";
   const inRecess = isBarberRecess(date, recessDates ?? []);
   const weeklyDay = schedule?.find((d) => d.weekday === weekdayOfISO(date));
-  const day = scheduleForDate(weeklyDay, date, recessDates ?? [], juniorHolidayOverride);
+  const day = scheduleForDate(weeklyDay, date, recessDates ?? [], holidayDateOverride);
   const effectiveSchedule = schedule?.map((d) => d.weekday === weekdayOfISO(date) && day ? day : d);
   const selectedService = services?.find((s) => s.id === serviceId);
-  const isClosedDay = inRecess || isHolidayBlockedDate(date, juniorHolidayOverride) || day?.is_open === false;
+  const isClosedDay = inRecess || isHolidayBlockedDate(date, holidayDateOverride) || day?.is_open === false;
   const slots = barberId
     ? isClosedDay
       ? []
@@ -269,7 +267,7 @@ function Agendar() {
       toast.error("Escolha um horário.");
       return;
     }
-    if (inRecess || !recessReady || isHolidayBlockedDate(date, juniorHolidayOverride) || !isBookableDate(date, effectiveSchedule, juniorHolidayOverride)) {
+    if (inRecess || !recessReady || isHolidayBlockedDate(date, holidayDateOverride) || !isBookableDate(date, effectiveSchedule, holidayDateOverride)) {
       toast.error("Esta data não está disponível para agendamento.");
       return;
     }
@@ -468,16 +466,16 @@ function Agendar() {
 
         <section className="mt-12">
           <h2 className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">1. &nbsp; Selecione a data</h2>
-          {inRecess || isHolidayBlockedDate(date, juniorHolidayOverride) ? <p role="status" className="mt-3 border-l-2 border-gold py-3 pl-4 text-sm text-muted-foreground">
+          {inRecess || isHolidayBlockedDate(date, holidayDateOverride) ? <p role="status" className="mt-3 border-l-2 border-gold py-3 pl-4 text-sm text-muted-foreground">
             <strong className="text-foreground">Recesso de fim de ano</strong><br />{inRecess ? "O barbeiro selecionado estará de férias nesta data." : "Não haverá atendimento nesta data."} Retornamos em 3 de janeiro. Agradecemos a compreensão e desejamos boas festas!
           </p> : null}
           <label className="mt-4 flex items-center rounded-full border border-border bg-card px-5 py-3 text-foreground focus-within:border-gold">
             <Calendar className="mr-3 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
             <select aria-label="Selecionar data" value={date} onChange={(e) => { setDate(e.target.value); setTime(null); }} className="min-w-0 flex-1 cursor-pointer bg-transparent text-sm outline-none">
               {days.map((d) => {
-                const juniorOverrideForDate = isJunior && (d === "2026-12-24" || d === "2026-12-26");
-                const openDay = scheduleForDate(schedule?.find((s) => s.weekday === weekdayOfISO(d)), d, recessDates ?? [], juniorOverrideForDate);
-                const isHoliday = isHolidayBlockedDate(d, juniorOverrideForDate);
+                const holidayDateOverrideForOption = d === "2026-12-24" || d === "2026-12-26";
+                const openDay = scheduleForDate(schedule?.find((s) => s.weekday === weekdayOfISO(d)), d, recessDates ?? [], holidayDateOverrideForOption);
+                const isHoliday = isHolidayBlockedDate(d, holidayDateOverrideForOption);
                 const recess = isHoliday || isBarberRecess(d, recessDates ?? []);
                 return <option key={d} value={d} className="bg-card text-foreground">{new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short", year: "numeric" })}{recess ? " — recesso" : openDay?.is_open === false ? " — fechado" : ""}</option>;
               })}
