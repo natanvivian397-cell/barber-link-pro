@@ -13,12 +13,12 @@ export function scheduleForDate(
   day: ScheduleDay | undefined,
   date: string,
   recessDates: readonly string[],
-  allowJuniorHolidayOverride = false,
+  allowHolidayDateOverride = false,
 ): ScheduleDay | undefined {
   if (!day) return undefined;
   // Durante o período de recesso, a seleção por data substitui o fechamento semanal:
   // marcado = fechado; desmarcado = usa os horários cadastrados para aquele dia da semana.
-  if (allowJuniorHolidayOverride && (date === "2026-12-24" || date === "2026-12-26")) {
+  if (allowHolidayDateOverride && (date === "2026-12-24" || date === "2026-12-26")) {
     const open = !isBarberRecess(date, recessDates);
     return { ...day, is_open: open };
   }
