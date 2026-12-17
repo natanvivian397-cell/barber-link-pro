@@ -133,9 +133,9 @@ export const HOLIDAY_BLOCKED_DATES = new Set<string>([
   "2029-01-02",
 ]);
 
-export function isHolidayBlockedDate(iso: string, allowJuniorHolidayOverride = false) {
-  // Somente o Júnior pode atender excepcionalmente em 24 e 26/12/2026.
-  if (allowJuniorHolidayOverride && (iso === "2026-12-24" || iso === "2026-12-26")) return false;
+export function isHolidayBlockedDate(iso: string, allowHolidayDateOverride = false) {
+  // Datas 24 e 26/12/2026 podem ser liberadas individualmente por barbeiro.
+  if (allowHolidayDateOverride && (iso === "2026-12-24" || iso === "2026-12-26")) return false;
   if (HOLIDAY_BLOCKED_DATES.has(iso)) return true;
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return false;
@@ -150,8 +150,8 @@ export function isHolidayBlockedDate(iso: string, allowJuniorHolidayOverride = f
   );
 }
 
-export function isBookableDate(dateISO: string, openDays: ScheduleDay[] | undefined, allowJuniorHolidayOverride = false) {
-  if (isHolidayBlockedDate(dateISO, allowJuniorHolidayOverride)) return false;
+export function isBookableDate(dateISO: string, openDays: ScheduleDay[] | undefined, allowHolidayDateOverride = false) {
+  if (isHolidayBlockedDate(dateISO, allowHolidayDateOverride)) return false;
   const day = openDays?.find((d) => d.weekday === weekdayOfISO(dateISO));
   if (!day || !day.is_open) return false;
   const start = todayISO();
